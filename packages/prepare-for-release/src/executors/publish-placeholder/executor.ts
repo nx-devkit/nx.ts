@@ -632,9 +632,8 @@ async function processPackage(
   await publishOnePackage(pkgRoot, name, resolved, workspaceRoot);
   acc.published.push(name);
   acc.trustCommands.push(trustCommandFor(name, resolved.trustRepo, resolved.registry));
-  if (!resolved.dryRun) {
-    markPackage(workspaceRoot, releaseState, name, { published: true });
-  }
+  // no dryRun guard here — the dry-run path returned above already
+  markPackage(workspaceRoot, releaseState, name, { published: true });
   return 'published';
 }
 

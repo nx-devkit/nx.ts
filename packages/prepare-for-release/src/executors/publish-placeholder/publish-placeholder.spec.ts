@@ -347,7 +347,7 @@ describe('publishPlaceholderExecutor', () => {
     expect(state.calls.find((c) => c.args[0] === 'trust')).toBeUndefined();
   });
 
-  it('recovers from EOTP on npm trust github: prints authUrl, polls doneUrl, retries with --otp', async () => {
+  it('recovers from EOTP on npm trust github: prints authUrl, polls doneUrl, retries without --otp', async () => {
     makePackage(workspace, '@nx-devkit/prepare-for-release', '0.0.0');
     writeFileSync(join(workspace, '.npmrc'), '//registry.npmjs.org/:_authToken=test-token-123\n');
     state.responses.set('npm view', { status: 0, stderr: '', stdout: '0.0.0' });
@@ -480,6 +480,10 @@ describe('publishPlaceholderExecutor', () => {
 
     expect(result.skipped).toEqual(['@nx-devkit/prepare-for-release']);
     expect(state.calls.find((c) => c.args[0] === 'view')).toBeDefined();
+    // refresh bypasses the trusted-cache filter too (executor short-circuits
+    // on resolved.refresh) — the trust command is re-issued despite the
+    // cached trusted: true
+    expect(state.calls.find((c) => c.args[0] === 'trust')).toBeDefined();
   });
 
   it('honors a custom placeholderVersion and placeholderTag', async () => {
@@ -593,7 +597,7 @@ describe('publishPlaceholderExecutor', () => {
     expect(viewCall?.args).not.toContain('@nx-devkit/other');
   });
 
-  it('recovers from EOTP via web auth: prints authUrl, polls doneUrl, retries with --otp', async () => {
+  it('recovers from EOTP via web auth: prints authUrl, polls doneUrl, retries without --otp', async () => {
     makePackage(workspace, '@nx-devkit/prepare-for-release', '0.0.0');
     writeFileSync(join(workspace, '.npmrc'), '//registry.npmjs.org/:_authToken=test-token-123\n');
     state.responses.set('npm view', { status: 1, stderr: 'E404', stdout: '' });
