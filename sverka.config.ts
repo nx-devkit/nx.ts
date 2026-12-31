@@ -3,7 +3,7 @@
    registrations, there is nothing to assign. */
 import { changeRequest, Entry, manual, Pipeline, Project, push, ShellStep } from '@sverka/workflow';
 
-const proj = new Project('nx-devkit');
+const proj = new Project('nx-devkit-plugins');
 const ci = new Pipeline(proj, 'ci', {
   permissions: { contents: 'read' },
 });
@@ -27,8 +27,14 @@ const specCheck = new ShellStep(ci, 'spec-check', {
   command: 'bun run check:spec',
   dependsOn: [build.node.id],
 });
+// AGENTS.md requires the demo e2e gate among the verification commands —
+// a green sverka run must cover it.
+const e2e = new ShellStep(ci, 'e2e', {
+  command: 'bash scripts/e2e.sh',
+  dependsOn: [build.node.id],
+});
 
-const roots = [typecheck.node.id, lint.node.id, test.node.id, specCheck.node.id];
+const roots = [typecheck.node.id, lint.node.id, test.node.id, specCheck.node.id, e2e.node.id];
 new Entry(ci, 'on-push', { trigger: push(), roots });
 new Entry(ci, 'on-pr', { trigger: changeRequest(), roots });
 new Entry(ci, 'manual', { trigger: manual(), roots });
