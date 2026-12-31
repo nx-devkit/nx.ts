@@ -1,4 +1,7 @@
-import { Project, Pipeline, ShellStep, Entry, push, changeRequest, manual } from '@sverka/workflow';
+/* oxlint-disable no-new -- sverka authoring DSL: constructors register
+   themselves into the pipeline graph as a side effect; the values are the
+   registrations, there is nothing to assign. */
+import { changeRequest, Entry, manual, Pipeline, Project, push, ShellStep } from '@sverka/workflow';
 
 const proj = new Project('nx-devkit');
 const ci = new Pipeline(proj, 'ci', {
